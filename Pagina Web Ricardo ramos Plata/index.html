@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instituto Ricardo Ramos Plata - Sechura</title>
+    <link rel="icon" href="logo.png" type="image/png">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f4f9; }
+        
+        nav {
+            background-color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 50px;
+            border-bottom: 1px solid #ddd;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .logo-container { display: flex; align-items: center; }
+        .logo-container img { height: 60px; margin-right: 15px; }
+        .logo-text { display: flex; flex-direction: column; font-weight: bold; color: #004a99; }
+        .logo-text .instituto { font-size: 10px; }
+        .logo-text .nombre { font-size: 16px; letter-spacing: 0.5px; }
+        .logo-text .sechura { font-size: 14px; color: #00264d; }
+
+        nav ul { list-style: none; display: flex; gap: 10px; margin: 0; padding: 0; }
+        nav ul li a {
+            text-decoration: none;
+            color: #333;
+            padding: 10px 15px;
+            font-size: 14px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        nav ul li a.activo { background-color: #00a859; color: white; font-weight: bold; } 
+        nav ul li a:hover:not(.activo) { background-color: #e6f7ff; color: #004a99; }
+
+        /* Buscador Predictivo */
+        .buscador-container {
+            max-width: 600px;
+            margin: 20px auto 0 auto;
+            position: relative;
+            padding: 0 20px;
+        }
+        .buscador-wrapper {
+            display: flex;
+            background: white;
+            border: 2px solid #004a99;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .buscador-input {
+            width: 100%;
+            padding: 12px 20px;
+            border: none;
+            outline: none;
+            font-size: 15px;
+        }
+        .resultados-busqueda {
+            position: absolute;
+            top: 100%;
+            left: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            z-index: 2000;
+            max-height: 250px;
+            overflow-y: auto;
+            display: none;
+            margin-top: 5px;
+            border: 1px solid #ddd;
+        }
+        .resultado-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            transition: background 0.2s;
+            text-align: left;
+        }
+        .resultado-item:last-child { border-bottom: none; }
+        .resultado-item:hover { background-color: #e6f7ff; }
+        .resultado-item .res-titulo { font-weight: bold; color: #004a99; font-size: 14px; }
+        .resultado-item .res-seccion { font-size: 11px; color: #00a859; font-weight: bold; text-transform: uppercase; margin-bottom: 2px; }
+
+        .seccion-pestana { display: none; }
+        .seccion-pestana.activa { display: block; animation: fadeIn 0.4s ease-in-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-carrusel { position: relative; width: 100%; height: 500px; overflow: hidden; color: white; }
+        .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; display: none; opacity: 0; transition: opacity 0.8s ease-in-out; }
+        .slide.activo-slide { display: block; opacity: 1; }
+        .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to right, rgba(0, 74, 153, 0.8), rgba(0, 74, 153, 0.2)); display: flex; align-items: center; padding-left: 80px; }
+        .hero-text h1 { font-size: 45px; margin: 0 0 10px 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .hero-text p { font-size: 18px; margin: 0; font-weight: 300; }
+        .car-flecha { position: absolute; top: 50%; transform: translateY(-50%); font-size: 40px; color: rgba(255,255,255,0.5); cursor: pointer; z-index: 10; padding: 20px; transition: color 0.3s; }
+        .car-flecha:hover { color: white; }
+        .car-flecha.izq { left: 20px; }
+        .car-flecha.der { right: 20px; }
+
+        .contenedor { max-width: 1100px; margin: 30px auto; padding: 40px; background: white; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        h2 { color: #004a99; text-align: center; border-bottom: 2px solid #00a859; display: inline-block; padding-bottom: 10px; margin-bottom: 30px; width: 100%; }
+        
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; text-align: left; }
+        .info-grid p { line-height: 1.8; color: #555; }
+        
+        .contenedor-carreras { display: flex; flex-wrap: wrap; gap: 25px; justify-content: center; margin-top: 20px;}
+        .card { background: white; width: 240px; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 8px rgba(0,0,0,0.08); transition: transform 0.3s ease; text-align: center; padding-bottom: 20px; cursor: pointer; border: 1px solid #eee;}
+        .card:hover { transform: translateY(-5px); box-shadow: 0 8px 16px rgba(0,0,0,0.15); }
+        .card img { width: 100%; height: 150px; object-fit: cover; border-bottom: 1px solid #eee;}
+        .card h3 { margin: 15px 10px; color: #004a99; font-size: 16px; min-height: 44px; display: flex; align-items: center; justify-content: center;}
+        
+        .eventos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; margin-top: 30px; }
+        .evento-card { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 8px rgba(0,0,0,0.05); border: 1px solid #eee; display: flex; flex-direction: column; text-align: left;}
+        .evento-imagen { width: 100%; height: 250px; overflow: hidden; position: relative; }
+        .evento-imagen img { width: 100%; height: 100%; object-fit: contain; background: #222; }
+        .evento-info { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .evento-info h3 { margin: 0 0 10px 0; color: #004a99; font-size: 18px; }
+        .evento-info p { font-size: 13px; color: #666; line-height: 1.6; margin-bottom: 15px; }
+
+        .admision-grid, .tramites-list, .transparencia-grid, .servicios-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; text-align: left; }
+        .box-item { background: #f9f9fc; padding: 20px; border-left: 5px solid #004a99; border-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .box-item h3 { color: #004a99; margin-top: 0; }
+
+        .whatsapp-btn {
+            position: fixed; bottom: 30px; right: 30px; background-color: #25d366; color: white; border-radius: 50%;
+            width: 60px; height: 60px; display: flex; justify-content: center; align-items: center;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3); z-index: 9999; transition: all 0.3s ease; text-decoration: none;
+        }
+        .whatsapp-btn:hover { background-color: #128c7e; transform: scale(1.1); }
+        footer { background-color: #00264d; color: #ccc; text-align: center; padding: 20px; margin-top: 50px; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo-container">
+            <img src="logo.png" alt="Logo" onerror="this.src='https://via.placeholder.com/60?text=IRRP'">
+            <div class="logo-text">
+                <span class="instituto">INSTITUTO DE EDUCACIÓN SUPERIOR</span>
+                <span class="nombre">"RICARDO RAMOS PLATA"</span>
+                <span class="sechura">SECHURA</span>
+            </div>
+        </div>
+        <ul>
+            <li><a onclick="cambiarPestana('inicio', this)" class="activo">Inicio</a></li>
+            <li><a onclick="cambiarPestana('nosotros', this)">Nosotros</a></li>
+            <li><a onclick="cambiarPestana('carreras', this)">Programa de estudios</a></li>
+            <li><a onclick="cambiarPestana('eventos', this)">Eventos</a></li>
+            <li><a onclick="cambiarPestana('admision', this)">Admisión</a></li>
+            <li><a onclick="cambiarPestana('transparencia', this)">Transparencia</a></li>
+            <li><a onclick="cambiarPestana('tramites', this)">Trámites</a></li>
+            <li><a onclick="cambiarPestana('servicios', this)">Servicios</a></li>
+        </ul>
+    </nav>
+
+    <!-- Buscador en tiempo real -->
+    <div class="buscador-container">
+        <div class="buscador-wrapper">
+            <input type="text" class="buscador-input" id="inputBuscador" placeholder="🔍 Escribe algo que busques (ej: WhatsApp, Enfermería, Matrícula)..." oninput="ejecutarBusqueda()">
+        </div>
+        <div class="resultados-busqueda" id="cajaResultados"></div>
+    </div>
+
+    <!-- PESTAÑA: INICIO -->
+    <section id="inicio" class="seccion-pestana activa">
+        <div class="hero-carrusel">
+            <div class="slide activo-slide" style="background-image: url('https://images.unsplash.com/photo-1581090464777-f3220bbe1b8b?q=80&w=1200&auto=format&fit=crop');">
+                <div class="overlay"><div class="hero-text"><h1 id="pub-hero-titulo">Enfermería Técnica</h1><p id="pub-hero-sub">Formamos profesionales de la salud con vocación de servicio.</p></div></div>
+            </div>
+            <span class="car-flecha izq" onclick="cambiarSlide(-1)">&#10094;</span>
+            <span class="car-flecha der" onclick="cambiarSlide(1)">&#10095;</span>
+        </div>
+    </section>
+
+    <!-- PESTAÑA: NOSOTROS -->
+    <section id="nosotros" class="seccion-pestana">
+        <div class="contenedor">
+            <h2>¿Quiénes Somos?</h2>
+            <div class="info-grid">
+                <div>
+                    <p id="pub-nosotros-p1">El <strong>Instituto de Educación Superior Público "Ricardo Ramos Plata"</strong> es una institución pública de nivel superior líder en el distrito y provincia de Sechura, región Piura. Nuestro compromiso radica en la formación integral de profesionales técnicos altamente competentes, innovadores y con un fuerte sentido de emprendimiento.</p>
+                </div>
+                <div>
+                    <p id="pub-nosotros-p2">Somos un referente de excelencia educativa en el norte del país, logrando el hito histórico de convertirnos en el <strong>primer tecnológico público de Piura en obtener su Licenciamiento Institucional</strong> por parte del Ministerio de Educación (MINEDU).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PESTAÑA: CARRERAS -->
+    <section id="carreras" class="seccion-pestana">
+        <div class="contenedor" style="text-align: center;">
+            <h2>Programas de Estudio</h2>
+            <div class="contenedor-carreras" id="pub-carreras-lista">
+                <!-- Se inyecta dinámicamente -->
+            </div>
+        </div>
+    </section>
+
+    <!-- PESTAÑA: EVENTOS -->
+    <section id="eventos" class="seccion-pestana">
+        <div class="contenedor" style="text-align: center;">
+            <h2>Eventos Institucionales</h2>
+            <p style="color: #666;">Cartelera de Flyers Oficiales de la Institución.</p>
+            <div class="eventos-grid" id="contenedorEventosPublicos">
+                <!-- Los flyers subidos aparecerán aquí -->
+            </div>
+        </div>
+    </section>
+
+    <!-- PESTAÑA: ADMISIÓN -->
+    <section id="admision" class="seccion-pestana">
+        <div class="contenedor">
+            <h2>Admisión</h2>
+            <div class="admision-grid" id="pub-admision-lista">
+                <!-- Se inyecta dinámicamente -->
+            </div>
+        </div>
+    </section>
+
+    <!-- PESTAÑA: TRANSPARENCIA -->
+    <section id="transparencia" class="seccion-pestana">
+        <div class="contenedor">
+            <h2>Transparencia</h2>
+            <div class="transparencia-grid" id="pub-transparencia-lista">
+                <!-- Se inyecta dinámicamente -->
+            </div>
+        </div>
+    </section>
+
+    <!-- PESTAÑA: TRÁMITES -->
+    <section id="tramites" class="seccion-pestana">
+        <div class="contenedor">
+            <h2>Trámites Académicos</h2>
+            <div class="tramites-list" id="pub-tramites-lista">
+                <!-- Se inyecta dinámicamente -->
+            </div>
+        </div>
+    </section>
+
+    <!-- PESTAÑA: SERVICIOS -->
+    <section id="servicios" class="seccion-pestana">
+        <div class="contenedor">
+            <h2>Servicios Complementarios</h2>
+            <div class="servicios-grid" id="pub-servicios-lista">
+                <!-- Se inyecta dinámicamente -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Botón de WhatsApp -->
+    <a href="https://wa.me/51987654321" class="whatsapp-btn" target="_blank" id="btnWhatsAppFlotante">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
+            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.5-5.729-1.452L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.742.002-2.505-.97-4.86-2.74-6.637C16.562 2.451 14.12 1.48 11.69 1.48c-5.438 0-9.863 4.373-9.867 9.75-.001 1.734.461 3.426 1.336 4.908l-.991 3.618 3.889-.984zm12.31-7.85c-.066-.109-.12-.204-.26-.28-.14-.076-.84-.415-.97-.46-.13-.047-.23-.072-.325.076-.095.15-.37.46-.454.55-.084.093-.17.1-.31.028-.14-.075-.59-.22-1.12-.69-.41-.37-.69-.82-.77-.96-.08-.14-.01-.215.06-.285.06-.06.14-.16.21-.24.07-.08.1-.14.15-.23.05-.1.025-.18-.01-.25-.037-.075-.32-.78-.44-1.07-.11-.28-.24-.24-.325-.24-.085-.005-.185-.005-.285-.005-.1 0-.265.04-.4.19-.137.15-.525.51-.525 1.25 0 .736.535 1.44.61 1.54.075.1 1.05 1.61 2.55 2.26.357.155.637.25.854.32.36.113.684.097.94.06.286-.04.84-.34.96-.68.12-.33.12-.62.08-.68z"/>
+        </svg>
+    </a>
+
+    <footer>
+        <p>&copy; 2026 Instituto de Educación Superior Público "Ricardo Ramos Plata" - Sechura.</p>
+    </footer>
+
+    <script>
+        // Pestañas
+        function cambiarPestana(idSeccion, elementoEnlace) {
+            document.querySelectorAll('.seccion-pestana').forEach(sec => sec.classList.remove('activa'));
+            document.querySelectorAll('nav ul li a').forEach(enl => enl.classList.remove('activo'));
+            
+            const sec = document.getElementById(idSeccion);
+            if(sec) sec.classList.add('activa');
+            if(elementoEnlace) elementoEnlace.classList.add('activo');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Simulación básica carrusel
+        let currentSlide = 0;
+        function cambiarSlide(n) { /* Mantiene estructura */ }
+
+        // Cargar Base de Datos desde LocalStorage con los textos por defecto originales
+        function inicializarYAlternarCarga() {
+            // Estructura limpia e institucional
+            if (!localStorage.getItem('inst_inicio')) {
+                localStorage.setItem('inst_inicio', JSON.stringify({ titulo: "Enfermería Técnica", sub: "Formamos profesionales de la salud con vocación de servicio." }));
+            }
+            if (!localStorage.getItem('inst_nosotros')) {
+                localStorage.setItem('inst_nosotros', JSON.stringify({
+                    p1: 'El Instituto de Educación Superior Público "Ricardo Ramos Plata" es una institución pública de nivel superior líder en el distrito y provincia de Sechura...',
+                    p2: 'Somos un referente de excelencia educativa en el norte del país, logrando el hito histórico de convertirnos en el primer tecnológico público de Piura en obtener su Licenciamiento Institucional...'
+                }));
+            }
+            if (!localStorage.getItem('inst_carreras')) {
+                localStorage.setItem('inst_carreras', JSON.stringify([
+                    { nombre: "Enfermería Técnica", desc: "Cuidado integral de la salud en diferentes etapas de la vida." },
+                    { nombre: "Desarrollo Pesquero y Acuícola", desc: "Gestión racional y procesamiento de productos hidrobiológicos." },
+                    { nombre: "Farmacia Técnica", desc: "Expertos en dispensación y control analítico de medicamentos." },
+                    { nombre: "Arquitectura de Plataformas y Servicios de TI", desc: "Diseño y soporte de sistemas informáticos y redes complebres." }
+                ]));
+            }
+            if (!localStorage.getItem('inst_admision')) {
+                localStorage.setItem('inst_admision', JSON.stringify([
+                    { item: "Examen Ordinario", info: "Costo: S/. 150.00 soles. Dirigido a egresados de educación secundaria completa." },
+                    { item: "Modalidad Exonerados", info: "Costo: S/. 180.00 soles. Primeros puestos, deportistas destacados y artistas." }
+                ]));
+            }
+            if (!localStorage.getItem('inst_transparencia')) {
+                localStorage.setItem('inst_transparencia', JSON.stringify([
+                    { titulo: "Resolución de Licenciamiento", link: "MINEDU-2026-N045" },
+                    { titulo: "Presupuesto Anual e Inversiones", link: "Transparencia Económica" }
+                ]));
+            }
+            if (!localStorage.getItem('inst_tramites')) {
+                localStorage.setItem('inst_tramites', JSON.stringify([
+                    { nombre: "Certificado de Estudios", requisitos: "Fut de solicitud, pago de S/. 30.00 soles en caja, foto tamaño carnet." },
+                    { nombre: "Constancia de Matrícula Oficial", requisitos: "Ficha cargada en el sistema, recibo de pago de matrícula regular." }
+                ]));
+            }
+            if (!localStorage.getItem('inst_servicios')) {
+                localStorage.setItem('inst_servicios', JSON.stringify([
+                    { serv: "Biblioteca Especializada", detalle: "Acceso ilimitado a libros técnicos y bases de datos virtuales." },
+                    { serv: "Tutoría y Soporte Psicológico", detalle: "Orientación vocacional y apoyo socioemocional continuo a alumnos." }
+                ]));
+            }
+            if (!localStorage.getItem('inst_whatsapp')) {
+                localStorage.setItem('inst_whatsapp', "51987654321");
+            }
+
+            renderizarTodo();
+        }
+
+        function renderizarTodo() {
+            // Inicio y Nosotros
+            const inicio = JSON.parse(localStorage.getItem('inst_inicio'));
+            document.getElementById('pub-hero-titulo').innerText = inicio.titulo;
+            document.getElementById('pub-hero-sub').innerText = inicio.sub;
+
+            const nosotros = JSON.parse(localStorage.getItem('inst_nosotros'));
+            document.getElementById('pub-nosotros-p1').innerHTML = nosotros.p1;
+            document.getElementById('pub-nosotros-p2').innerHTML = nosotros.p2;
+
+            // WhatsApp
+            const numWa = localStorage.getItem('inst_whatsapp');
+            document.getElementById('btnWhatsAppFlotante').href = `https://wa.me/${numWa}`;
+
+            // Carreras
+            const carreras = JSON.parse(localStorage.getItem('inst_carreras'));
+            const containerCar = document.getElementById('pub-carreras-lista');
+            containerCar.innerHTML = '';
+            carreras.forEach(c => {
+                containerCar.innerHTML += `<div class="box-item"><h3>${c.nombre}</h3><p>${c.desc}</p></div>`;
+            });
+
+            // Admisión
+            const adm = JSON.parse(localStorage.getItem('inst_admision'));
+            const containerAdm = document.getElementById('pub-admision-lista');
+            containerAdm.innerHTML = '';
+            adm.forEach(a => {
+                containerAdm.innerHTML += `<div class="box-item"><h3>${a.item}</h3><p>${a.info}</p></div>`;
+            });
+
+            // Transparencia
+            const trans = JSON.parse(localStorage.getItem('inst_transparencia'));
+            const containerTrans = document.getElementById('pub-transparencia-lista');
+            containerTrans.innerHTML = '';
+            trans.forEach(t => {
+                containerTrans.innerHTML += `<div class="box-item"><h3>${t.titulo}</h3><p>Código/Enlace: ${t.link}</p></div>`;
+            });
+
+            // Trámites
+            const tram = JSON.parse(localStorage.getItem('inst_tramites'));
+            const containerTram = document.getElementById('pub-tramites-lista');
+            containerTram.innerHTML = '';
+            tram.forEach(t => {
+                containerTram.innerHTML += `<div class="box-item"><h3>${t.nombre}</h3><p><strong>Requisitos:</strong> ${t.requisitos}</p></div>`;
+            });
+
+            // Servicios
+            const serv = JSON.parse(localStorage.getItem('inst_servicios'));
+            const containerServ = document.getElementById('pub-servicios-lista');
+            containerServ.innerHTML = '';
+            serv.forEach(s => {
+                containerServ.innerHTML += `<div class="box-item"><h3>${s.serv}</h3><p>${s.detalle}</p></div>`;
+            });
+
+            // Eventos (Flyers Subidos)
+            const flyers = JSON.parse(localStorage.getItem('eventosFlyers')) || [];
+            const containerFlyers = document.getElementById('contenedorEventosPublicos');
+            containerFlyers.innerHTML = '';
+            if(flyers.length === 0) {
+                containerFlyers.innerHTML = '<p style="grid-column: 1/-1; color: #aaa;">No hay eventos o flyers publicados en este momento.</p>';
+            } else {
+                flyers.forEach(f => {
+                    containerFlyers.innerHTML += `
+                        <div class="evento-card">
+                            <div class="evento-imagen">
+                                <img src="${f.imagen}" alt="Flyer">
+                            </div>
+                            <div class="evento-info">
+                                <h3>Flyer Institucional</h3>
+                                <p>${f.descripcion}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        // BUSCADOR INTELIGENTE EN TIEMPO REAL (Mientras escribe)
+        function ejecutarBusqueda() {
+            const query = document.getElementById('inputBuscador').value.toLowerCase().trim();
+            const caja = document.getElementById('cajaResultados');
+            
+            if (query === '') {
+                caja.style.display = 'none';
+                return;
+            }
+
+            caja.innerHTML = '';
+            let coincidencias = [];
+
+            // 1. Validar WhatsApp
+            const whatsappNum = localStorage.getItem('inst_whatsapp');
+            if ("whatsapp número celular contacto teléfono".includes(query)) {
+                coincidencias.push({ seccion: "Contacto Directo", titulo: `WhatsApp Institucional: +${whatsappNum}`, destino: "inicio" });
+            }
+
+            // 2. Buscar en Carreras
+            JSON.parse(localStorage.getItem('inst_carreras')).forEach(c => {
+                if (c.nombre.toLowerCase().includes(query) || c.desc.toLowerCase().includes(query)) {
+                    coincidencias.push({ seccion: "Programa de Estudios", titulo: c.nombre, destino: "carreras" });
+                }
+            });
+
+            // 3. Buscar en Admisión
+            JSON.parse(localStorage.getItem('inst_admision')).forEach(a => {
+                if (a.item.toLowerCase().includes(query) || a.info.toLowerCase().includes(query)) {
+                    coincidencias.push({ seccion: "Admisión", titulo: a.item, destino: "admision" });
+                }
+            });
+
+            // 4. Buscar en Trámites
+            JSON.parse(localStorage.getItem('inst_tramites')).forEach(t => {
+                if (t.nombre.toLowerCase().includes(query) || t.requisitos.toLowerCase().includes(query)) {
+                    coincidencias.push({ seccion: "Trámites", titulo: t.nombre, destino: "tramites" });
+                }
+            });
+
+            // 5. Buscar en Eventos
+            (JSON.parse(localStorage.getItem('eventosFlyers')) || []).forEach(f => {
+                if (f.descripcion.toLowerCase().includes(query)) {
+                    coincidencias.push({ seccion: "Eventos", titulo: "Flyer: " + f.descripcion.substring(0, 30) + "...", destino: "eventos" });
+                }
+            });
+
+            if (coincidencias.length === 0) {
+                caja.innerHTML = `<div class="resultado-item" style="color:#999; cursor:default;">No se encontraron resultados rápidos...</div>`;
+            } else {
+                coincidencias.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'resultado-item';
+                    div.innerHTML = `
+                        <div class="res-seccion">${item.seccion}</div>
+                        <div class="res-titulo">${item.titulo}</div>
+                    `;
+                    div.onclick = () => {
+                        cambiarPestana(item.destino, document.querySelector(`nav ul li a[onclick*="${item.destino}"]`));
+                        caja.style.display = 'none';
+                        document.getElementById('inputBuscador').value = '';
+                    };
+                    caja.appendChild(div);
+                });
+            }
+            caja.style.display = 'block';
+        }
+
+        // Cerrar buscador al dar clic fuera
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.buscador-container')) {
+                document.getElementById('cajaResultados').style.display = 'none';
+            }
+        });
+
+        window.addEventListener('storage', renderizarTodo);
+        document.addEventListener('DOMContentLoaded', inicializarYAlternarCarga);
+    </script>
+</body>
+</html>

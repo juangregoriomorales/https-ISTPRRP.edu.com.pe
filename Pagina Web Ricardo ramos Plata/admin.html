@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración Avanzado - IRRP</title>
+    <link rel="icon" href="logo.png" type="image/png">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: #f0f2f5; display: flex; min-height: 100vh; }
+        
+        /* Menú Lateral */
+        .sidebar { width: 260px; background-color: #00264d; color: white; padding: 20px 0; flex-shrink: 0; }
+        .sidebar h2 { color: #00a859; text-align: center; font-size: 18px; margin-bottom: 25px; padding: 0 10px; }
+        .sidebar ul { list-style: none; padding: 0; margin: 0; }
+        .sidebar ul li a { display: block; padding: 12px 20px; color: #ccc; text-decoration: none; font-size: 14px; border-left: 4px solid transparent; cursor: pointer; transition: 0.2s; }
+        .sidebar ul li a:hover, .sidebar ul li a.activo { background-color: #004a99; color: white; border-left-color: #00a859; }
+
+        .main-content { flex-grow: 1; padding: 40px; box-sizing: border-box; }
+        .header-panel { background: #004a99; color: white; padding: 20px 30px; border-radius: 8px; margin-bottom: 30px; }
+        .header-panel h1 { margin: 0; font-size: 24px; }
+        
+        .seccion-admin { display: none; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .seccion-admin.activa { display: block; }
+
+        .form-group { margin-bottom: 20px; display: flex; flex-direction: column; text-align: left; }
+        .form-group label { font-size: 14px; font-weight: bold; color: #333; margin-bottom: 6px; }
+        .form-group input, .form-group textarea { padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; font-family: inherit; }
+        
+        .btn-guardar-cambios {
+            background-color: #00a859; color: white; padding: 14px 28px; border: none;
+            border-radius: 6px; font-weight: bold; font-size: 15px; cursor: pointer;
+            transition: 0.2s; display: inline-flex; align-items: center; margin-top: 10px;
+        }
+        .btn-guardar-cambios:hover { background-color: #008f4c; transform: translateY(-1px); }
+
+        /* Estilos Tabla para Listas Dinámicas */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; font-size: 14px; }
+        th { background: #f4f6f9; color: #004a99; }
+        .btn-borrar { background: #f44336; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .btn-borrar:hover { background: #d32f2f; }
+        
+        /* Previsualización del Flyer */
+        .preview-flyer { max-width: 200px; margin-top: 10px; border-radius: 6px; display: none; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Panel Administración</h2>
+        <ul>
+            <li><a onclick="cambiarPestanaAdmin('adm-inicio', this)" class="activo">Pestana: Inicio</a></li>
+            <li><a onclick="cambiarPestanaAdmin('adm-nosotros', this)">Pestana: Nosotros</a></li>
+            <li><a onclick="cambiarPestanaAdmin('adm-carreras', this)">Pestana: Carreras</a></li>
+            <li><a onclick="cambiarPestanaAdmin('adm-eventos', this)">Pestana: Eventos (Flyers)</a></li>
+            <li><a onclick="cambiarPestanaAdmin('adm-admision', this)">Pestana: Admisión</a></li>
+            <li><a onclick="cambiarPestanaAdmin('adm-transparencia', this)">Pestana: Transparencia</a></li>
+            <li><a onclick="cambiarPestanaAdmin('adm-tramites', this)">Pestana: Trámites</a></li>
+            <li><a onclick="cambiarPestanaAdmin('adm-servicios', this)">Pestana: Servicios</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="header-panel">
+            <h1>Panel Gestor - Cambios Protegidos</h1>
+            <p>Modifica el campo que desees y presiona "Guardar Cambios" al finalizar para actualizar la web.</p>
+        </div>
+
+        <!-- ADM: INICIO -->
+        <section id="adm-inicio" class="seccion-admin activa">
+            <h2>Modificar Sección Inicio / Banner principal</h2>
+            <div class="form-group">
+                <label>Título del Banner Principal:</label>
+                <input type="text" id="inp-inicio-tit">
+            </div>
+            <div class="form-group">
+                <label>Subtítulo o Lema Principal:</label>
+                <textarea id="inp-inicio-sub" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Número de WhatsApp Institucional (Solo dígitos, ej: 51987654321):</label>
+                <input type="text" id="inp-whatsapp-num">
+            </div>
+            <button class="btn-guardar-cambios" onclick="guardarInicio()">💾 Guardar Cambios de Inicio</button>
+        </section>
+
+        <!-- ADM: NOSOTROS -->
+        <section id="adm-nosotros" class="seccion-admin">
+            <h2>Modificar Sección Nosotros</h2>
+            <div class="form-group">
+                <label>Párrafo Descriptivo 1 (Introducción):</label>
+                <textarea id="inp-nosotros-p1" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Párrafo Descriptivo 2 (Licenciamiento / Hitos):</label>
+                <textarea id="inp-nosotros-p2" rows="4"></textarea>
+            </div>
+            <button class="btn-guardar-cambios" onclick="guardarNosotros()">💾 Guardar Cambios en Nosotros</button>
+        </section>
+
+        <!-- ADM: CARRERAS -->
+        <section id="adm-carreras" class="seccion-admin">
+            <h2>Programas de Estudio (Carreras)</h2>
+            <div style="background: #f9f9fc; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                <h4>Agregar Nueva Carrera</h4>
+                <div class="form-group">
+                    <label>Nombre de la Carrera:</label>
+                    <input type="text" id="new-carrera-nom" placeholder="Ej. Enfermería Técnica">
+                </div>
+                <div class="form-group">
+                    <label>Descripción Corta:</label>
+                    <input type="text" id="new-carrera-desc" placeholder="Ej. Cuidado integral de la salud...">
+                </div>
+                <button class="btn-guardar-cambios" style="background:#004a99;" onclick="agregarCarrera()">➕ Añadir a la Lista</button>
+            </div>
+            <h3>Lista Actual de Carreras</h3>
+            <table>
+                <thead><tr><th>Carrera</th><th>Descripción</th><th>Acción</th></tr></thead>
+                <tbody id="tabla-adm-carreras"></tbody>
+            </table>
+            <br>
+            <button class="btn-guardar-cambios" onclick="guardarListaCarreras()">💾 Guardar Cambios en Carreras</button>
+        </section>
+
+        <!-- ADM: EVENTOS (CON SUBIDA DE IMAGEN REAL) -->
+        <section id="adm-eventos" class="seccion-admin">
+            <h2>Sección Eventos - Subir Flyer Oficial</h2>
+            <div style="background: #e6f7ff; padding: 20px; border-radius: 6px; margin-bottom: 20px; border-left: 5px solid #004a99;">
+                <h4>Subir un Nuevo Flyer (Imagen)</h4>
+                <div class="form-group">
+                    <label>Seleccionar Imagen del Flyer (Desde tu PC/Celular):</label>
+                    <input type="file" id="file-flyer-img" accept="image/*" onchange="previsualizarArchivoImage()">
+                    <img id="preview-img-box" class="preview-flyer" src="#" alt="Previsualización">
+                </div>
+                <div class="form-group">
+                    <label>Descripción del Flyer / Evento:</label>
+                    <textarea id="text-flyer-desc" rows="3" placeholder="Escribe aquí el resumen o descripción del flyer..."></textarea>
+                </div>
+                <button class="btn-guardar-cambios" style="background:#004a99;" onclick="agregarFlyerLista()">➕ Añadir Flyer</button>
+            </div>
+
+            <h3>Flyers en Cartelera</h3>
+            <table>
+                <thead><tr><th>Flyer (Imagen)</th><th>Descripción</th><th>Acción</th></tr></thead>
+                <tbody id="tabla-adm-flyers"></tbody>
+            </table>
+            <br>
+            <button class="btn-guardar-cambios" onclick="guardarListaFlyers()">💾 Guardar Cambios en Eventos</button>
+        </section>
+
+        <!-- ADM: ADMISIÓN -->
+        <section id="adm-admision" class="seccion-admin">
+            <h2>Sección Admisión y Costos</h2>
+            <div style="background: #f9f9fc; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                <h4>Agregar Modalidad de Ingreso</h4>
+                <div class="form-group">
+                    <label>Modalidad:</label>
+                    <input type="text" id="new-adm-modalidad" placeholder="Ej. Examen Ordinario">
+                </div>
+                <div class="form-group">
+                    <label>Detalles y Costos:</label>
+                    <input type="text" id="new-adm-costo" placeholder="Ej. Costo: S/. 150.00 soles...">
+                </div>
+                <button class="btn-guardar-cambios" style="background:#004a99;" onclick="agregarAdmision()">➕ Añadir Modalidad</button>
+            </div>
+            <table>
+                <thead><tr><th>Modalidad</th><th>Detalle/Costo</th><th>Acción</th></tr></thead>
+                <tbody id="tabla-adm-admision"></tbody>
+            </table>
+            <br>
+            <button class="btn-guardar-cambios" onclick="guardarListaAdmision()">💾 Guardar Cambios de Admisión</button>
+        </section>
+
+        <!-- ADM: TRANSPARENCIA -->
+        <section id="adm-transparencia" class="seccion-admin">
+            <h2>Sección Transparencia</h2>
+            <div style="background: #f9f9fc; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                <h4>Agregar Documento Público</h4>
+                <div class="form-group">
+                    <label>Nombre del Documento:</label>
+                    <input type="text" id="new-trans-tit" placeholder="Ej. Plan Estratégico Institucional">
+                </div>
+                <div class="form-group">
+                    <label>Código o Enlace de Descarga:</label>
+                    <input type="text" id="new-trans-link" placeholder="Ej. RESOLUCION-2026-IRRP">
+                </div>
+                <button class="btn-guardar-cambios" style="background:#004a99;" onclick="agregarTransparencia()">➕ Añadir Documento</button>
+            </div>
+            <table>
+                <thead><tr><th>Documento</th><th>Enlace/Código</th><th>Acción</th></tr></thead>
+                <tbody id="tabla-adm-transparencia"></tbody>
+            </table>
+            <br>
+            <button class="btn-guardar-cambios" onclick="guardarListaTransparencia()">💾 Guardar Cambios de Transparencia</button>
+        </section>
+
+        <!-- ADM: TRÁMITES -->
+        <section id="adm-tramites" class="seccion-admin">
+            <h2>Sección Trámites Académicos</h2>
+            <div style="background: #f9f9fc; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                <h4>Agregar Nuevo Trámite</h4>
+                <div class="form-group">
+                    <label>Nombre del Trámite:</label>
+                    <input type="text" id="new-tram-nom" placeholder="Ej. Constancia de Egresado">
+                </div>
+                <div class="form-group">
+                    <label>Requisitos Requeridos:</label>
+                    <input type="text" id="new-tram-req" placeholder="Ej. Pago de tasa de S/. 20.00, solicitud FUT...">
+                </div>
+                <button class="btn-guardar-cambios" style="background:#004a99;" onclick="agregarTramite()">➕ Añadir Trámite</button>
+            </div>
+            <table>
+                <thead><tr><th>Trámite</th><th>Requisitos</th><th>Acción</th></tr></thead>
+                <tbody id="tabla-adm-tramites"></tbody>
+            </table>
+            <br>
+            <button class="btn-guardar-cambios" onclick="guardarListaTramites()">💾 Guardar Cambios de Trámites</button>
+        </section>
+
+        <!-- ADM: SERVICIOS -->
+        <section id="adm-servicios" class="seccion-admin">
+            <h2>Sección Servicios Complementarios</h2>
+            <div style="background: #f9f9fc; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                <h4>Agregar Nuevo Servicio</h4>
+                <div class="form-group">
+                    <label>Nombre del Servicio:</label>
+                    <input type="text" id="new-serv-nom" placeholder="Ej. Tópico de Salud">
+                </div>
+                <div class="form-group">
+                    <label>Detalles / Horarios:</label>
+                    <input type="text" id="new-serv-det" placeholder="Ej. Atención gratuita a estudiantes de Lunes a Viernes...">
+                </div>
+                <button class="btn-guardar-cambios" style="background:#004a99;" onclick="agregarServicio()">➕ Añadir Servicio</button>
+            </div>
+            <table>
+                <thead><tr><th>Servicio</th><th>Detalle</th><th>Acción</th></tr></thead>
+                <tbody id="tabla-adm-servicios"></tbody>
+            </table>
+            <br>
+            <button class="btn-guardar-cambios" onclick="guardarListaServicios()">💾 Guardar Cambios de Servicios</button>
+        </section>
+    </div>
+
+    <script>
+        // Cambiar pestañas del Administrador
+        function cambiarPestanaAdmin(idSeccion, elemento) {
+            document.querySelectorAll('.seccion-admin').forEach(sec => sec.classList.remove('activa'));
+            document.querySelectorAll('.sidebar ul li a').forEach(a => a.classList.remove('activo'));
+            
+            document.getElementById(idSeccion).classList.add('activa');
+            elemento.classList.add('activo');
+        }
+
+        // Memoria volátil temporal para las listas antes de pulsar "Guardar"
+        let ramCarreras = [], ramFlyers = [], ramAdmision = [], ramTransparencia = [], ramTramites = [], ramServicios = [];
+        let flyerBase64Cargado = "";
+
+        // Inicializar los formularios con lo que ya exista en LocalStorage
+        document.addEventListener("DOMContentLoaded", () => {
+            const inicio = JSON.parse(localStorage.getItem('inst_inicio')) || { titulo: "Enfermería Técnica", sub: "Formamos profesionales de la salud con vocación de servicio." };
+            document.getElementById('inp-inicio-tit').value = inicio.titulo;
+            document.getElementById('inp-inicio-sub').value = inicio.sub;
+            document.getElementById('inp-whatsapp-num').value = localStorage.getItem('inst_whatsapp') || "51987654321";
+
+            const nosotros = JSON.parse(localStorage.getItem('inst_nosotros')) || { p1: "", p2: "" };
+            document.getElementById('inp-nosotros-p1').value = nosotros.p1;
+            document.getElementById('inp-nosotros-p2').value = nosotros.p2;
+
+            // Cargar arreglos en la RAM local del panel
+            ramCarreras = JSON.parse(localStorage.getItem('inst_carreras')) || [];
+            ramFlyers = JSON.parse(localStorage.getItem('eventosFlyers')) || [];
+            ramAdmision = JSON.parse(localStorage.getItem('inst_admision')) || [];
+            ramTransparencia = JSON.parse(localStorage.getItem('inst_transparencia')) || [];
+            ramTramites = JSON.parse(localStorage.getItem('inst_tramites')) || [];
+            ramServicios = JSON.parse(localStorage.getItem('inst_servicios')) || [];
+
+            renderTablasTemporales();
+        });
+
+        // Previsualizar la imagen del Flyer y convertirla a Base64
+        function previsualizarArchivoImage() {
+            const file = document.getElementById('file-flyer-img').files[0];
+            const preview = document.getElementById('preview-img-box');
+            const reader = new FileReader();
+
+            reader.onloadend = function () {
+                preview.src = reader.result;
+                preview.style.display = 'block';
+                flyerBase64Cargado = reader.result; // Imagen en String de texto lista para LocalStorage
+            }
+
+            if (file) {
+                reader.readAsDataURL(file);
+            } else {
+                preview.src = "";
+                preview.style.display = 'none';
+                flyerBase64Cargado = "";
+            }
+        }
+
+        // Renderizadores de tablas internas
+        function renderTablasTemporales() {
+            // Carreras
+            const tCar = document.getElementById('tabla-adm-carreras'); tCar.innerHTML = '';
+            ramCarreras.forEach((c, idx) => { tCar.innerHTML += `<tr><td>${c.nombre}</td><td>${c.desc}</td><td><button class="btn-borrar" onclick="eliminarFilaTemporal('carrera', ${idx})">Eliminar</button></td></tr>`; });
+
+            // Flyers
+            const tFly = document.getElementById('tabla-adm-flyers'); tFly.innerHTML = '';
+            ramFlyers.forEach((f, idx) => { tFly.innerHTML += `<tr><td><img src="${f.imagen}" style="height:50px; border-radius:4px;"></td><td>${f.descripcion}</td><td><button class="btn-borrar" onclick="eliminarFilaTemporal('flyer', ${idx})">Eliminar</button></td></tr>`; });
+
+            // Admisión
+            const tAdm = document.getElementById('tabla-adm-admision'); tAdm.innerHTML = '';
+            ramAdmision.forEach((a, idx) => { tAdm.innerHTML += `<tr><td>${a.item}</td><td>${a.info}</td><td><button class="btn-borrar" onclick="eliminarFilaTemporal('admision', ${idx})">Eliminar</button></td></tr>`; });
+
+            // Transparencia
+            const tTr = document.getElementById('tabla-adm-transparencia'); tTr.innerHTML = '';
+            ramTransparencia.forEach((t, idx) => { tTr.innerHTML += `<tr><td>${t.titulo}</td><td>${t.link}</td><td><button class="btn-borrar" onclick="eliminarFilaTemporal('transparencia', ${idx})">Eliminar</button></td></tr>`; });
+
+            // Trámites
+            const tTra = document.getElementById('tabla-adm-tramites'); tTra.innerHTML = '';
+            ramTramites.forEach((t, idx) => { tTra.innerHTML += `<tr><td>${t.nombre}</td><td>${t.requisitos}</td><td><button class="btn-borrar" onclick="eliminarFilaTemporal('tramite', ${idx})">Eliminar</button></td></tr>`; });
+
+            // Servicios
+            const tSer = document.getElementById('tabla-adm-servicios'); tSer.innerHTML = '';
+            ramServicios.forEach((s, idx) => { tSer.innerHTML += `<tr><td>${s.serv}</td><td>${s.detalle}</td><td><button class="btn-borrar" onclick="eliminarFilaTemporal('servicio', ${idx})">Eliminar</button></td></tr>`; });
+        }
+
+        // Acciones Agregar (Añaden a la lista de forma temporal)
+        function agregarCarrera() {
+            const nom = document.getElementById('new-carrera-nom').value; const desc = document.getElementById('new-carrera-desc').value;
+            if(!nom || !desc) return alert("Completa los campos");
+            ramCarreras.push({ nombre: nom, desc: desc });
+            document.getElementById('new-carrera-nom').value = ''; document.getElementById('new-carrera-desc').value = '';
+            renderTablasTemporales();
+        }
+        function agregarFlyerLista() {
+            const desc = document.getElementById('text-flyer-desc').value;
+            if(!flyerBase64Cargado || !desc) return alert("Por favor, sube una imagen y pon una descripción.");
+            ramFlyers.push({ imagen: flyerBase64Cargado, descripcion: desc });
+            document.getElementById('file-flyer-img').value = '';
+            document.getElementById('text-flyer-desc').value = '';
+            document.getElementById('preview-img-box').style.display = 'none';
+            flyerBase64Cargado = "";
+            renderTablasTemporales();
+        }
+        function agregarAdmision() {
+            const mod = document.getElementById('new-adm-modalidad').value; const cost = document.getElementById('new-adm-costo').value;
+            if(!mod || !cost) return alert("Completa los campos");
+            ramAdmision.push({ item: mod, info: cost });
+            document.getElementById('new-adm-modalidad').value = ''; document.getElementById('new-adm-costo').value = '';
+            renderTablasTemporales();
+        }
+        function agregarTransparencia() {
+            const tit = document.getElementById('new-trans-tit').value; const lnk = document.getElementById('new-trans-link').value;
+            if(!tit || !lnk) return alert("Completa los campos");
+            ramTransparencia.push({ titulo: tit, link: lnk });
+            document.getElementById('new-trans-tit').value = ''; document.getElementById('new-trans-link').value = '';
+            renderTablasTemporales();
+        }
+        function agregarTramite() {
+            const nom = document.getElementById('new-tram-nom').value; const req = document.getElementById('new-tram-req').value;
+            if(!nom || !req) return alert("Completa los campos");
+            ramTramites.push({ nombre: nom, requisitos: req });
+            document.getElementById('new-tram-nom').value = ''; document.getElementById('new-tram-req').value = '';
+            renderTablasTemporales();
+        }
+        function agregarServicio() {
+            const nom = document.getElementById('new-serv-nom').value; const det = document.getElementById('new-serv-det').value;
+            if(!nom || !det) return alert("Completa los campos");
+            ramServicios.push({ serv: nom, detalle: det });
+            document.getElementById('new-serv-nom').value = ''; document.getElementById('new-serv-det').value = '';
+            renderTablasTemporales();
+        }
+
+        // Eliminar elementos del listado temporal
+        function eliminarFilaTemporal(tipo, index) {
+            if(tipo === 'carrera') ramCarreras.splice(index, 1);
+            if(tipo === 'flyer') ramFlyers.splice(index, 1);
+            if(tipo === 'admision') ramAdmision.splice(index, 1);
+            if(tipo === 'transparencia') ramTransparencia.splice(index, 1);
+            if(tipo === 'tramite') ramTramites.splice(index, 1);
+            if(tipo === 'servicio') ramServicios.splice(index, 1);
+            renderTablasTemporales();
+        }
+
+        // --- BOTONES OFICIALES: GUARDAR CAMBIOS (Impactan la Web Pública) ---
+        function guardarInicio() {
+            const tit = document.getElementById('inp-inicio-tit').value;
+            const sub = document.getElementById('inp-inicio-sub').value;
+            const wa = document.getElementById('inp-whatsapp-num').value;
+            localStorage.setItem('inst_inicio', JSON.stringify({ titulo: tit, sub: sub }));
+            localStorage.setItem('inst_whatsapp', wa);
+            alert("¡Cambios de la pestaña Inicio guardados con éxito!");
+        }
+
+        function guardarNosotros() {
+            const p1 = document.getElementById('inp-nosotros-p1').value;
+            const p2 = document.getElementById('inp-nosotros-p2').value;
+            localStorage.setItem('inst_nosotros', JSON.stringify({ p1: p1, p2: p2 }));
+            alert("¡Cambios de la pestaña Nosotros guardados con éxito!");
+        }
+
+        function guardarListaCarreras() {
+            localStorage.setItem('inst_carreras', JSON.stringify(ramCarreras));
+            alert("¡Listado de Carreras guardado y actualizado en la Web!");
+        }
+
+        function guardarListaFlyers() {
+            localStorage.setItem('eventosFlyers', JSON.stringify(ramFlyers));
+            alert("¡Cartelera de Flyers guardada y actualizada en la Web!");
+        }
+
+        function guardarListaAdmision() {
+            localStorage.setItem('inst_admision', JSON.stringify(ramAdmision));
+            alert("¡Datos de Admisión guardados correctamente!");
+        }
+
+        function guardarListaTransparencia() {
+            localStorage.setItem('inst_transparencia', JSON.stringify(ramTransparencia));
+            alert("¡Documentos de Transparencia actualizados!");
+        }
+
+        function guardarListaTramites() {
+            localStorage.setItem('inst_tramites', JSON.stringify(ramTramites));
+            alert("¡Requisitos de Trámites guardados!");
+        }
+
+        function guardarListaServicios() {
+            localStorage.setItem('inst_servicios', JSON.stringify(ramServicios));
+            alert("¡Servicios complementarios guardados con éxito!");
+        }
+    </script>
+</body>
+</html>
